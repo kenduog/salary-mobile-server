@@ -1,22 +1,64 @@
 {
-  "projectId": "<APPWRITE_PROJECT_ID>",
-  "endpoint": "https://<REGION>.cloud.appwrite.io/v1",
-  "functions": [
-    {
-      "$id": "<APPWRITE_FUNCTION_ID>",
-      "name": "personal-finance-api",
-      "runtime": "node-22",
-      "execute": [
-        "any"
-      ],
-      "enabled": true,
-      "logging": true,
-      "events": [],
-      "schedule": "",
-      "timeout": 15,
-      "entrypoint": "appwrite/index.js",
-      "commands": "npm install --omit=dev",
-      "path": "."
-    }
-  ]
+    "projectId": "69db95d4000424275908",
+    "projectName": "salary-personal-mobile",
+    "endpoint": "https://sgp.cloud.appwrite.io/v1",
+    "settings": {
+        "services": {
+            "account": true,
+            "avatars": true,
+            "databases": true,
+            "locale": true,
+            "health": true,
+            "storage": true,
+            "teams": true,
+            "users": true,
+            "sites": true,
+            "functions": true,
+            "graphql": true,
+            "messaging": true
+        },
+        "auth": {
+            "methods": {
+                "jwt": true,
+                "phone": true,
+                "invites": true,
+                "anonymous": true,
+                "email-otp": true,
+                "magic-url": true,
+                "email-password": true
+            },
+            "security": {
+                "duration": 31536000,
+                "limit": 0,
+                "sessionsLimit": 10,
+                "passwordHistory": 0,
+                "passwordDictionary": false,
+                "personalDataCheck": false,
+                "sessionAlerts": false,
+                "mockNumbers": []
+            }
+        }
+    },
+    "functions": [
+        {
+            "$id": "69db9d290034e2259d70",
+            "name": "salary-mobile-server",
+            "runtime": "node-22",
+            "path": ".",
+            "entrypoint": "appwrite/index.js",
+            "execute": [
+                "any"
+            ],
+            "enabled": true,
+            "logging": true,
+            "events": [],
+            "schedule": "",
+            "timeout": 15,
+            "commands": "npm install --omit=dev",
+            "scopes": [],
+            "buildSpecification": "s-0.5vcpu-512mb",
+            "runtimeSpecification": "s-0.5vcpu-512mb",
+            "deploymentRetention": 0
+        }
+    ]
 }
