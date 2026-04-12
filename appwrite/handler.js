@@ -1,5 +1,5 @@
 import { connectDB } from "../src/config/db.js";
-import { getOpenApiSpec } from "../src/config/swagger.js";
+import { getOpenApiSpec, resolveServerUrl } from "../src/config/swagger.js";
 import {
   createCategory,
   deleteCategory,
@@ -72,8 +72,11 @@ export default async function handler({ req, res, log, error }) {
     }
 
     if (path === "/api/docs.json") {
-      const scheme = req.headers?.["x-forwarded-proto"] || req.scheme || "https";
-      const serverUrl = `${scheme}://${req.host}`;
+      const serverUrl = resolveServerUrl({
+        headers: req.headers,
+        host: req.host,
+        protocol: req.scheme
+      });
       return json(res, getOpenApiSpec(serverUrl));
     }
 
@@ -81,13 +84,17 @@ export default async function handler({ req, res, log, error }) {
       return json(res, { success: true, message: "Server is running" });
     }
 
-    await connectDB();
+    if (path === "/favicon.ico") {
+      return text(res, "", 204);
+    }
 
     if (path === "/api/categories" && method === "GET") {
+      await connectDB();
       return json(res, { success: true, data: await listCategories() });
     }
 
     if (path === "/api/categories" && method === "POST") {
+      await connectDB();
       const body = validateBody(createCategorySchema, parseBody(req));
       const data = await createCategory(body);
       return json(res, { success: true, data, message: "Category created" }, 201);
@@ -95,21 +102,25 @@ export default async function handler({ req, res, log, error }) {
 
     const categoryId = matchIdRoute(path, "/api/categories");
     if (categoryId && method === "PUT") {
+      await connectDB();
       const body = validateBody(createCategorySchema, parseBody(req));
       const data = await updateCategory(categoryId, body);
       return json(res, { success: true, data, message: "Category updated" });
     }
 
     if (categoryId && method === "DELETE") {
+      await connectDB();
       await deleteCategory(categoryId);
       return json(res, { success: true, message: "Category deleted" });
     }
 
     if (path === "/api/debt-persons" && method === "GET") {
+      await connectDB();
       return json(res, { success: true, data: await listDebtPersons() });
     }
 
     if (path === "/api/debt-persons" && method === "POST") {
+      await connectDB();
       const body = validateBody(createDebtPersonSchema, parseBody(req));
       const data = await createDebtPerson(body);
       return json(res, { success: true, data, message: "Debt person created" }, 201);
@@ -117,25 +128,30 @@ export default async function handler({ req, res, log, error }) {
 
     const debtPersonId = matchIdRoute(path, "/api/debt-persons");
     if (debtPersonId && method === "PUT") {
+      await connectDB();
       const body = validateBody(createDebtPersonSchema, parseBody(req));
       const data = await updateDebtPerson(debtPersonId, body);
       return json(res, { success: true, data, message: "Debt person updated" });
     }
 
     if (debtPersonId && method === "DELETE") {
+      await connectDB();
       await deleteDebtPerson(debtPersonId);
       return json(res, { success: true, message: "Debt person deleted" });
     }
 
     if (path === "/api/debts/report/summary" && method === "GET") {
+      await connectDB();
       return json(res, { success: true, data: await getDebtSummary() });
     }
 
     if (path === "/api/debts" && method === "GET") {
+      await connectDB();
       return json(res, { success: true, data: await listDebts(req.query || {}) });
     }
 
     if (path === "/api/debts" && method === "POST") {
+      await connectDB();
       const body = validateBody(createDebtSchema, parseBody(req));
       const data = await createDebt(body);
       return json(res, { success: true, data, message: "Debt created" }, 201);
@@ -143,21 +159,25 @@ export default async function handler({ req, res, log, error }) {
 
     const debtId = matchIdRoute(path, "/api/debts");
     if (debtId && method === "PUT") {
+      await connectDB();
       const body = validateBody(createDebtSchema, parseBody(req));
       const data = await updateDebt(debtId, body);
       return json(res, { success: true, data, message: "Debt updated" });
     }
 
     if (debtId && method === "DELETE") {
+      await connectDB();
       await deleteDebt(debtId);
       return json(res, { success: true, message: "Debt deleted" });
     }
 
     if (path === "/api/transactions" && method === "GET") {
+      await connectDB();
       return json(res, { success: true, data: await listTransactions(req.query || {}) });
     }
 
     if (path === "/api/transactions" && method === "POST") {
+      await connectDB();
       const body = validateBody(createTransactionSchema, parseBody(req));
       const data = await createTransaction(body);
       return json(res, { success: true, data, message: "Transaction created" }, 201);
@@ -165,17 +185,20 @@ export default async function handler({ req, res, log, error }) {
 
     const transactionId = matchIdRoute(path, "/api/transactions");
     if (transactionId && method === "PUT") {
+      await connectDB();
       const body = validateBody(createTransactionSchema, parseBody(req));
       const data = await updateTransaction(transactionId, body);
       return json(res, { success: true, data, message: "Transaction updated" });
     }
 
     if (transactionId && method === "DELETE") {
+      await connectDB();
       await deleteTransaction(transactionId);
       return json(res, { success: true, message: "Transaction deleted" });
     }
 
     if (path === "/api/dashboard" && method === "GET") {
+      await connectDB();
       const now = new Date();
       const year = req.query?.year || now.getFullYear();
       const month = req.query?.month || now.getMonth() + 1;

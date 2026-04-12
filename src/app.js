@@ -4,7 +4,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 import swaggerUi from "swagger-ui-express";
 
-import { getOpenApiSpec, openApiSpec } from "./config/swagger.js";
+import { getOpenApiSpec, resolveServerUrl } from "./config/swagger.js";
 import categoryRoutes from "./routes/category.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import debtPersonRoutes from "./routes/debtPerson.routes.js";
@@ -14,6 +14,7 @@ import { errorHandler } from "./middlewares/errorHandler.js";
 
 const app = express();
 
+app.set("trust proxy", true);
 app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL || "*" }));
 app.use(express.json());
@@ -33,11 +34,23 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.get("/api/docs.json", (_req, res) => {
-  const serverUrl = `${_req.protocol}://${_req.get("host")}`;
+  const serverUrl = resolveServerUrl({
+    headers: _req.headers,
+    host: _req.get("host"),
+    protocol: _req.protocol
+  });
   res.json(getOpenApiSpec(serverUrl));
 });
 
-app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
+app.use(
+  "/api/docs",
+  swaggerUi.serve,
+  swaggerUi.setup(null, {
+    swaggerOptions: {
+      url: "/api/docs.json"
+    }
+  })
+);
 
 app.use("/api/categories", categoryRoutes);
 app.use("/api/debt-persons", debtPersonRoutes);

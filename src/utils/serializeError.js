@@ -44,6 +44,16 @@ export function serializeError(err) {
     };
   }
 
+  if (err?.name === "MongooseServerSelectionError" || err?.name === "MongoServerSelectionError") {
+    return {
+      statusCode: 503,
+      body: {
+        success: false,
+        message: "Database connection failed"
+      }
+    };
+  }
+
   if (err?.code === 11000) {
     const duplicateField = Object.keys(err.keyPattern || {})[0] || "value";
 

@@ -1,5 +1,54 @@
 const defaultServerUrl = `http://localhost:${process.env.PORT || 4000}`;
 
+function getFirstHeaderValue(value) {
+  if (Array.isArray(value)) {
+    return value[0];
+  }
+
+  if (typeof value === "string") {
+    return value.split(",")[0].trim();
+  }
+
+  return "";
+}
+
+function parseOrigin(value) {
+  const rawValue = getFirstHeaderValue(value);
+
+  if (!rawValue) {
+    return null;
+  }
+
+  try {
+    return new URL(rawValue);
+  } catch {
+    return null;
+  }
+}
+
+function isLocalHost(host) {
+  const hostname = host.split(":")[0].toLowerCase();
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+}
+
+export function resolveServerUrl({ headers = {}, host = "", protocol = "" } = {}) {
+  const originUrl =
+    parseOrigin(headers.origin || headers.Origin) ||
+    parseOrigin(headers.referer || headers.referrer || headers.Referer);
+
+  if (originUrl && (!host || originUrl.host === host)) {
+    return originUrl.origin;
+  }
+
+  if (host) {
+    const resolvedProtocol = isLocalHost(host) ? protocol || "http" : "https";
+
+    return `${resolvedProtocol}://${host}`;
+  }
+
+  return defaultServerUrl;
+}
+
 const sharedPaths = {
     "/": {
       get: {
