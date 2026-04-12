@@ -72,7 +72,8 @@ export default async function handler({ req, res, log, error }) {
     }
 
     if (path === "/api/docs.json") {
-      const serverUrl = `${req.scheme || "https"}://${req.host}`;
+      const scheme = req.headers?.["x-forwarded-proto"] || req.scheme || "https";
+      const serverUrl = `${scheme}://${req.host}`;
       return json(res, getOpenApiSpec(serverUrl));
     }
 

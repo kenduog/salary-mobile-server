@@ -1,7 +1,8 @@
 const corsHeaders = {
   "Access-Control-Allow-Origin": process.env.CLIENT_URL || "*",
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Requested-With, x-appwrite-user-jwt",
-  "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS"
+  "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+  "Access-Control-Allow-Credentials": "true"
 };
 
 export function withCors(headers = {}) {
