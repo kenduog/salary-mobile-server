@@ -32,7 +32,8 @@ async function assertCategoryExists(categoryId) {
 export async function listTransactions(query) {
   return Transaction.find(buildTransactionFilter(query))
     .populate("categoryId")
-    .sort({ date: -1, createdAt: -1 });
+    .sort({ date: -1, createdAt: -1 })
+    .lean();
 }
 
 export async function createTransaction(payload) {

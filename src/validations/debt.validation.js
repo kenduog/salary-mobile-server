@@ -7,3 +7,8 @@ export const createDebtSchema = z.object({
   note: z.string().trim().optional().default(""),
   debtDate: z.string().trim().min(1, "debtDate is required")
 });
+
+export const repayDebtSchema = z.object({
+  amount: z.coerce.number().positive("amount must be greater than 0"),
+  date: z.string().trim().min(1).optional()
+});

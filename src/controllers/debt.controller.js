@@ -3,6 +3,7 @@ import {
   deleteDebt,
   getDebtSummary,
   listDebts,
+  repayDebt,
   updateDebt
 } from "../services/debt.service.js";
 
@@ -24,6 +25,11 @@ export async function updateDebtHandler(req, res) {
 export async function deleteDebtHandler(req, res) {
   await deleteDebt(req.params.id);
   res.json({ success: true, message: "Debt deleted" });
+}
+
+export async function repayDebtHandler(req, res) {
+  const data = await repayDebt(req.params.id, req.validatedBody);
+  res.json({ success: true, data, message: "Debt repayment recorded" });
 }
 
 export async function getDebtSummaryHandler(_req, res) {

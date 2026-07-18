@@ -11,6 +11,7 @@ import {
   deleteDebt,
   getDebtSummary,
   listDebts,
+  repayDebt,
   updateDebt
 } from "../src/services/debt.service.js";
 import {
@@ -19,7 +20,7 @@ import {
   listDebtPersons,
   updateDebtPerson
 } from "../src/services/debtPerson.service.js";
-import { getDashboardMetrics } from "../src/services/dashboard.service.js";
+import { adjustBalance, getDashboardMetrics } from "../src/services/dashboard.service.js";
 import {
   createTransaction,
   deleteTransaction,
@@ -27,9 +28,10 @@ import {
   updateTransaction
 } from "../src/services/transaction.service.js";
 import { createCategorySchema } from "../src/validations/category.validation.js";
-import { createDebtSchema } from "../src/validations/debt.validation.js";
+import { createDebtSchema, repayDebtSchema } from "../src/validations/debt.validation.js";
 import { createDebtPersonSchema } from "../src/validations/debtPerson.validation.js";
 import { createTransactionSchema } from "../src/validations/transaction.validation.js";
+import { adjustBalanceSchema } from "../src/validations/dashboard.validation.js";
 import { HttpError } from "../src/utils/httpError.js";
 import { serializeError } from "../src/utils/serializeError.js";
 import { docsHtml } from "./docs.js";
@@ -157,6 +159,14 @@ export default async function handler({ req, res, log, error }) {
       return json(res, { success: true, data, message: "Debt created" }, 201);
     }
 
+    const debtRepayMatch = path.match(/^\/api\/debts\/([^/]+)\/repay$/);
+    if (debtRepayMatch && method === "POST") {
+      await connectDB();
+      const body = validateBody(repayDebtSchema, parseBody(req));
+      const data = await repayDebt(debtRepayMatch[1], body);
+      return json(res, { success: true, data, message: "Debt repayment recorded" });
+    }
+
     const debtId = matchIdRoute(path, "/api/debts");
     if (debtId && method === "PUT") {
       await connectDB();
@@ -195,6 +205,13 @@ export default async function handler({ req, res, log, error }) {
       await connectDB();
       await deleteTransaction(transactionId);
       return json(res, { success: true, message: "Transaction deleted" });
+    }
+
+    if (path === "/api/dashboard/balance" && method === "POST") {
+      await connectDB();
+      const body = validateBody(adjustBalanceSchema, parseBody(req));
+      const data = await adjustBalance(body);
+      return json(res, { success: true, data, message: "Balance adjusted" });
     }
 
     if (path === "/api/dashboard" && method === "GET") {

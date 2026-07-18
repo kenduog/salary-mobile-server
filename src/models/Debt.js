@@ -17,6 +17,11 @@ const debtSchema = new mongoose.Schema(
       required: true,
       min: 1
     },
+    paidAmount: {
+      type: Number,
+      default: 0,
+      min: 0
+    },
     note: {
       type: String,
       default: ""

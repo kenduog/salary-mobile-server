@@ -10,6 +10,14 @@ export async function createCategory(payload) {
   return Category.create(payload);
 }
 
+export async function findOrCreateCategory(name, type) {
+  return Category.findOneAndUpdate(
+    { name },
+    { $setOnInsert: { name, type } },
+    { upsert: true, new: true, setDefaultsOnInsert: true }
+  );
+}
+
 export async function updateCategory(id, payload) {
   const updated = await Category.findByIdAndUpdate(id, payload, {
     new: true,

@@ -28,5 +28,6 @@ const transactionSchema = new mongoose.Schema(
 );
 
 transactionSchema.index({ date: -1, categoryId: 1 });
+transactionSchema.index({ categoryId: 1 });
 
 export const Transaction = mongoose.model("Transaction", transactionSchema);
