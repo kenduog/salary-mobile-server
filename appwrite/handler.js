@@ -27,6 +27,18 @@ import {
   listTransactions,
   updateTransaction
 } from "../src/services/transaction.service.js";
+import {
+  addFundEntriesBatch,
+  addFundEntry,
+  createFund,
+  deleteFund,
+  deleteFundEntry,
+  listFunds,
+  updateFund
+} from "../src/services/fund.service.js";
+import { fundBodySchema, fundEntriesBatchSchema, fundEntrySchema } from "../src/validations/fund.validation.js";
+import { getAutoAllocateSetting, updateAutoAllocateSetting } from "../src/services/autoAllocate.service.js";
+import { autoAllocateSchema } from "../src/validations/setting.validation.js";
 import { createCategorySchema } from "../src/validations/category.validation.js";
 import { createDebtSchema, repayDebtSchema } from "../src/validations/debt.validation.js";
 import { createDebtPersonSchema } from "../src/validations/debtPerson.validation.js";
@@ -221,6 +233,51 @@ export default async function handler({ req, res, log, error }) {
       const month = req.query?.month || now.getMonth() + 1;
       const data = await getDashboardMetrics(year, month);
       return json(res, { success: true, data });
+    }
+
+    if (path === "/api/settings/auto-allocate" && method === "GET") {
+      await connectDB();
+      return json(res, { success: true, data: await getAutoAllocateSetting() });
+    }
+
+    if (path === "/api/settings/auto-allocate" && method === "PUT") {
+      await connectDB();
+      const data = await updateAutoAllocateSetting(validateBody(autoAllocateSchema, parseBody(req)));
+      return json(res, { success: true, data });
+    }
+
+    if (path === "/api/funds" || path.startsWith("/api/funds/")) {
+      // /api/funds, /api/funds/entries/batch, /api/funds/:id, /api/funds/:id/entries[/:entryId]
+      const parts = path.split("/").slice(3);
+      await connectDB();
+
+      if (parts.length === 0 && method === "GET") {
+        return json(res, { success: true, data: await listFunds() });
+      }
+      if (parts.length === 0 && method === "POST") {
+        const data = await createFund(validateBody(fundBodySchema, parseBody(req)));
+        return json(res, { success: true, data, message: "Fund created" }, 201);
+      }
+      if (parts.length === 2 && parts[0] === "entries" && parts[1] === "batch" && method === "POST") {
+        const data = await addFundEntriesBatch(validateBody(fundEntriesBatchSchema, parseBody(req)));
+        return json(res, { success: true, data }, 201);
+      }
+      if (parts.length === 1 && method === "PUT") {
+        const data = await updateFund(parts[0], validateBody(fundBodySchema, parseBody(req)));
+        return json(res, { success: true, data, message: "Fund updated" });
+      }
+      if (parts.length === 1 && method === "DELETE") {
+        await deleteFund(parts[0]);
+        return json(res, { success: true, message: "Fund deleted" });
+      }
+      if (parts.length === 2 && parts[1] === "entries" && method === "POST") {
+        const data = await addFundEntry(parts[0], validateBody(fundEntrySchema, parseBody(req)));
+        return json(res, { success: true, data }, 201);
+      }
+      if (parts.length === 3 && parts[1] === "entries" && method === "DELETE") {
+        const data = await deleteFundEntry(parts[0], parts[2]);
+        return json(res, { success: true, data });
+      }
     }
 
     return json(

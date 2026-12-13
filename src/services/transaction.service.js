@@ -2,6 +2,7 @@ import { Category } from "../models/Category.js";
 import { Transaction } from "../models/Transaction.js";
 import { getMonthRange, parseDateInput } from "../utils/date.js";
 import { HttpError } from "../utils/httpError.js";
+import { removeAutoEntries, safeSync, syncAutoAllocation } from "./autoAllocate.service.js";
 
 function buildTransactionFilter({ year, month }) {
   const filter = {};
@@ -44,7 +45,9 @@ export async function createTransaction(payload) {
     date: parseDateInput(payload.date, "date")
   });
 
-  return created.populate("categoryId");
+  const populated = await created.populate("categoryId");
+  await safeSync(() => syncAutoAllocation(populated));
+  return populated;
 }
 
 export async function updateTransaction(id, payload) {
@@ -66,6 +69,7 @@ export async function updateTransaction(id, payload) {
     throw new HttpError(404, "Transaction not found");
   }
 
+  await safeSync(() => syncAutoAllocation(updated));
   return updated;
 }
 
@@ -75,4 +79,6 @@ export async function deleteTransaction(id) {
   if (!deleted) {
     throw new HttpError(404, "Transaction not found");
   }
+
+  await safeSync(() => removeAutoEntries(deleted._id));
 }

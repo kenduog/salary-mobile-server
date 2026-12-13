@@ -9,6 +9,8 @@ import categoryRoutes from "./routes/category.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import debtPersonRoutes from "./routes/debtPerson.routes.js";
 import debtRoutes from "./routes/debt.routes.js";
+import fundRoutes from "./routes/fund.routes.js";
+import settingRoutes from "./routes/setting.routes.js";
 import transactionRoutes from "./routes/transaction.routes.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 
@@ -57,6 +59,8 @@ app.use("/api/debt-persons", debtPersonRoutes);
 app.use("/api/debts", debtRoutes);
 app.use("/api/transactions", transactionRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/funds", fundRoutes);
+app.use("/api/settings", settingRoutes);
 
 app.use(errorHandler);
 
