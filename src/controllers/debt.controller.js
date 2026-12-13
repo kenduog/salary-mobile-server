@@ -23,7 +23,7 @@ export async function updateDebtHandler(req, res) {
 }
 
 export async function deleteDebtHandler(req, res) {
-  await deleteDebt(req.params.id);
+  await deleteDebt(req.params.id, { withTransactions: req.query.withTransactions === "true" });
   res.json({ success: true, message: "Debt deleted" });
 }
 

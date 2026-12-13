@@ -189,7 +189,7 @@ export default async function handler({ req, res, log, error }) {
 
     if (debtId && method === "DELETE") {
       await connectDB();
-      await deleteDebt(debtId);
+      await deleteDebt(debtId, { withTransactions: req.query?.withTransactions === "true" });
       return json(res, { success: true, message: "Debt deleted" });
     }
 

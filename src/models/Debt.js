@@ -30,6 +30,12 @@ const debtSchema = new mongoose.Schema(
       type: Date,
       required: true,
       default: Date.now
+    },
+    /** Khoản chi/thu tự tạo lúc cho vay/đi vay (null với nợ cũ hoặc khi tắt tự tạo). */
+    transactionId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Transaction",
+      default: null
     }
   },
   {

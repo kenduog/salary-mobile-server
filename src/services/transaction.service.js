@@ -1,4 +1,5 @@
 import { Category } from "../models/Category.js";
+import { Debt } from "../models/Debt.js";
 import { Transaction } from "../models/Transaction.js";
 import { getMonthRange, parseDateInput } from "../utils/date.js";
 import { HttpError } from "../utils/httpError.js";
@@ -50,8 +51,29 @@ export async function createTransaction(payload) {
   return populated;
 }
 
+/**
+ * Giao dịch "trả nợ" bị sửa số tiền / bị xóa trực tiếp → cập nhật số đã trả của khoản nợ.
+ * Giao dịch "tạo nợ" bị xóa → chỉ bỏ liên kết (khoản nợ vẫn còn).
+ */
+async function syncDebtAfterChange(previous, nextAmount) {
+  if (!previous?.debtId) {
+    return;
+  }
+  if (previous.debtAction === "repay") {
+    const debt = await Debt.findById(previous.debtId);
+    if (debt) {
+      const paid = (debt.paidAmount || 0) - previous.amount + nextAmount;
+      debt.paidAmount = Math.min(Math.max(paid, 0), debt.amount);
+      await debt.save();
+    }
+  } else if (previous.debtAction === "open" && nextAmount === 0) {
+    await Debt.updateOne({ _id: previous.debtId, transactionId: previous._id }, { transactionId: null });
+  }
+}
+
 export async function updateTransaction(id, payload) {
   await assertCategoryExists(payload.categoryId);
+  const previous = await Transaction.findById(id).lean();
 
   const updated = await Transaction.findByIdAndUpdate(
     id,
@@ -70,6 +92,7 @@ export async function updateTransaction(id, payload) {
   }
 
   await safeSync(() => syncAutoAllocation(updated));
+  await safeSync(() => syncDebtAfterChange(previous, updated.amount));
   return updated;
 }
 
@@ -81,4 +104,5 @@ export async function deleteTransaction(id) {
   }
 
   await safeSync(() => removeAutoEntries(deleted._id));
+  await safeSync(() => syncDebtAfterChange(deleted, 0));
 }
